@@ -1,4 +1,4 @@
-SCORE_NAMES = ["Love", "Fifteen", "Thirty", "Forty"]
+SCORE_NAMES = ("Love", "Fifteen", "Thirty", "Forty")
 DEUCE_THRESHOLD = 3
 ENDGAME_THRESHOLD = 4
 WIN_MARGIN = 2
