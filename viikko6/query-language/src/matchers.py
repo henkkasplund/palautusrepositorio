@@ -44,3 +44,15 @@ class Not:
 class HasFewerThan(Not):
     def __init__(self, value, attr):
         super().__init__(HasAtLeast(value, attr))
+
+
+class Or:
+    def __init__(self, *matchers):
+        self._matchers = matchers
+
+    def test(self, player):
+        for matcher in self._matchers:
+            if matcher.test(player):
+                return True
+
+        return False
