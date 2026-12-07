@@ -1,6 +1,6 @@
 from statistics import Statistics
 from player_reader import PlayerReader
-from query_builder import QueryBuilder
+from query_parser import parse
 
 
 def main():
@@ -8,22 +8,16 @@ def main():
     reader = PlayerReader(url)
     stats = Statistics(reader)
 
-    query = QueryBuilder()
-
-    matcher = (
-        query
-        .one_of(
-            query.plays_in("PHI")
-                .has_at_least(10, "assists")
-                .has_fewer_than(10, "goals"),
-            query.plays_in("EDM")
-                .has_at_least(50, "points")
-        )
-        .build()
+    queries = (
+        "team = NYR and goals >= 10 and goals < 20",
+        "team = PHI and assists >= 10 and goals < 10 "
+        "or team = EDM and points >= 50",
     )
 
-    for player in stats.matches(matcher):
-        print(player)
+    for query in queries:
+        print(f"Query: {query}")
+        for player in stats.matches(parse(query)):
+            print(player)
 
 
 if __name__ == "__main__":
