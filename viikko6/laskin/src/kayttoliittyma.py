@@ -10,9 +10,22 @@ class Komento(Enum):
 
 
 class _Laskutoimitus:
-    def __init__(self, sovelluslogiikka, lue_syote):
+    def __init__(self, sovelluslogiikka, lue_syote, historia):
         self._sovelluslogiikka = sovelluslogiikka
         self._lue_syote = lue_syote
+        self._historia = historia
+        self._edelliset = []
+
+    def suorita(self):
+        self._edelliset.append(self._sovelluslogiikka.arvo())
+        self._historia.append(self)
+        self._laske()
+
+    def kumoa(self):
+        self._sovelluslogiikka.aseta_arvo(self._edelliset.pop())
+
+    def _laske(self):
+        raise NotImplementedError
 
     def _lue_arvo(self):
         try:
@@ -22,36 +35,42 @@ class _Laskutoimitus:
 
 
 class Summa(_Laskutoimitus):
-    def suorita(self):
+    def _laske(self):
         self._sovelluslogiikka.plus(self._lue_arvo())
 
 
 class Erotus(_Laskutoimitus):
-    def suorita(self):
+    def _laske(self):
         self._sovelluslogiikka.miinus(self._lue_arvo())
 
 
 class Nollaus(_Laskutoimitus):
-    def suorita(self):
+    def _laske(self):
         self._sovelluslogiikka.nollaa()
 
 
-class Kumoa(_Laskutoimitus):
+class Kumoa:
+    def __init__(self, historia):
+        self._historia = historia
+
     def suorita(self):
-        pass
+        if self._historia:
+            self._historia.pop().kumoa()
 
 
 class Kayttoliittyma:
     def __init__(self, sovelluslogiikka, root):
         self._sovelluslogiikka = sovelluslogiikka
         self._root = root
+        self._historia = []
 
         self._komennot = {
-            Komento.SUMMA: Summa(sovelluslogiikka, self._lue_syote),
-            Komento.EROTUS: Erotus(sovelluslogiikka, self._lue_syote),
-            Komento.NOLLAUS: Nollaus(sovelluslogiikka, self._lue_syote),
-            Komento.KUMOA: Kumoa(sovelluslogiikka, self._lue_syote),
+            Komento.SUMMA: Summa(sovelluslogiikka, self._lue_syote, self._historia),
+            Komento.EROTUS: Erotus(sovelluslogiikka, self._lue_syote, self._historia),
+            Komento.NOLLAUS: Nollaus(sovelluslogiikka, self._lue_syote, self._historia),
+            Komento.KUMOA: Kumoa(self._historia),
         }
+
 
     def kaynnista(self):
         self._arvo_var = StringVar()
@@ -93,13 +112,17 @@ class Kayttoliittyma:
         self._nollaus_painike.grid(row=2, column=2)
         self._kumoa_painike.grid(row=2, column=3)
 
+
     def _lue_syote(self):
         return self._syote_kentta.get()
 
     def _suorita_komento(self, komento):
         self._komennot[komento].suorita()
 
-        self._kumoa_painike["state"] = constants.NORMAL
+        if self._historia:
+            self._kumoa_painike["state"] = constants.NORMAL
+        else:
+            self._kumoa_painike["state"] = constants.DISABLED
 
         if self._sovelluslogiikka.arvo() == 0:
             self._nollaus_painike["state"] = constants.DISABLED
