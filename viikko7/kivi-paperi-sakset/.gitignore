@@ -23,3 +23,5 @@ selenium-screenshot-*.png
 output.xml
 log.html
 report.html
+browser/
+playwright-log.txt
