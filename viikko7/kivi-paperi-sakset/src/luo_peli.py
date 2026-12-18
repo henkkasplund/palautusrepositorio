@@ -4,14 +4,13 @@ from tekoaly import Tekoaly
 from tekoaly_parannettu import TekoalyParannettu
 
 
-def luo_peli(vastaus):
-    if vastaus.endswith("a"):
+def luo_peli(tyyppi):
+    tyyppi = tyyppi.strip()
+    if tyyppi == "a":
         return KPSPelaajaVsPelaaja()
-
-    if vastaus.endswith("b"):
+    if tyyppi == "b":
         return KPSTekoaly(Tekoaly())
-
-    if vastaus.endswith("c"):
+    if tyyppi == "c":
         return KPSTekoaly(TekoalyParannettu(10))
 
     return None
