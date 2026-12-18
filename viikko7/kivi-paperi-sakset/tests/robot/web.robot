@@ -47,3 +47,17 @@ Starting A New Game Resets The Score
     Get Text    .scoreboard div:nth-child(1) strong    ==    0
     Get Text    .scoreboard div:nth-child(3) strong    ==    0
     Get Element Count    .history    ==    0
+
+Game Ends After Five Wins And Offers A New Game
+    Start Game Mode    Tekoäly
+    Click Move    Sakset
+    Click Move    Kivi
+    Click Move    Paperi
+    Click Move    Sakset
+    Click Move    Kivi
+
+    Get Text    .scoreboard div:nth-child(1) strong    ==    5
+    Get Text    .winner    ==    Pelaaja 1 voitti pelin!
+    Get Element Count    .move-grid    ==    0
+    Click    button.new-game-button
+    Get Text    h2    ==    Valitse vastustaja

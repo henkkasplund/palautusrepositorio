@@ -2,13 +2,15 @@ from tuomari import Tuomari
 
 
 class KiviPaperiSakset:
+    VOITTOON_TARVITTAVAT_PISTEET = 5
+
     def __init__(self):
         self.tuomari = Tuomari()
 
     def pelaa(self):
         self.tuomari = Tuomari()
 
-        while True:
+        while not self.peli_paattynyt():
             _, _, kelvollinen = self.pelaa_kierros()
             if not kelvollinen:
                 break
@@ -16,8 +18,13 @@ class KiviPaperiSakset:
 
         print("Kiitos!")
         print(self.tuomari)
+        if self.voittaja():
+            print(f"{self.voittaja()} voitti pelin!")
 
     def pelaa_kierros(self, ekan_siirto=None, tokan_siirto=None):
+        if self.peli_paattynyt():
+            return None, None, False
+
         if ekan_siirto is None:
             ekan_siirto = self._pelaaja1_siirto()
 
@@ -29,6 +36,16 @@ class KiviPaperiSakset:
             self.tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
 
         return ekan_siirto, tokan_siirto, kelvollinen
+
+    def voittaja(self):
+        if self.tuomari.ekan_pisteet >= self.VOITTOON_TARVITTAVAT_PISTEET:
+            return "Pelaaja 1"
+        if self.tuomari.tokan_pisteet >= self.VOITTOON_TARVITTAVAT_PISTEET:
+            return "Pelaaja 2"
+        return None
+
+    def peli_paattynyt(self):
+        return self.voittaja() is not None
 
     def _pelaaja1_siirto(self):
         return input("Ensimmäisen pelaajan siirto: ")

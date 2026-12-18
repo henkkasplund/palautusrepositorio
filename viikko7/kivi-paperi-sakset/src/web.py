@@ -78,6 +78,9 @@ def create_app(test_config=None):
         if tila is None or valittu not in SIIRROT:
             return redirect(url_for("etusivu"))
 
+        if tila["peli"].peli_paattynyt():
+            return redirect(url_for("etusivu"))
+
         if tila["pelimuoto"] == "a":
             if tila["odottava_siirto"] is None:
                 tila["odottava_siirto"] = valittu
@@ -89,12 +92,12 @@ def create_app(test_config=None):
                 tila["peli"].pelaa_kierros(eka, toka)
                 tila["historia"].insert(0, kierroksen_tulos(tila, ennen, eka, toka))
                 tila["odottava_siirto"] = None
-                tila["viesti"] = "Kierros pelattu. Valitse seuraava siirto."
+                paivita_pelin_tila(tila)
         else:
             ennen = pisteet_tilanteesta(tila)
             eka, toka, _ = tila["peli"].pelaa_kierros(valittu)
             tila["historia"].insert(0, kierroksen_tulos(tila, ennen, eka, toka))
-            tila["viesti"] = "Kierros pelattu. Valitse seuraava siirto."
+            paivita_pelin_tila(tila)
 
         tila["historia"] = tila["historia"][:10]
         return redirect(url_for("etusivu"))
@@ -107,6 +110,18 @@ def create_app(test_config=None):
         return redirect(url_for("etusivu"))
 
     return app
+
+
+def paivita_pelin_tila(tila):
+    voittaja = tila["peli"].voittaja()
+    if voittaja:
+        vastustaja = "Pelaaja 2" if tila["pelimuoto"] == "a" else "Tietokone"
+        nimi = "Pelaaja 1" if voittaja == "Pelaaja 1" else vastustaja
+        tila["voittaja"] = nimi
+        tila["viesti"] = f"{nimi} voitti pelin!"
+    else:
+        tila["voittaja"] = None
+        tila["viesti"] = "Kierros pelattu. Valitse seuraava siirto."
 
 
 def pisteet_tilanteesta(tila):

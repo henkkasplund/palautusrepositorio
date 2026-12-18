@@ -40,6 +40,10 @@ h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); line-height: 1.1; letter-spacing: -.
 .scoreboard span { color: #738078; font-size: .79rem; }
 .scoreboard strong { font-family: 'Manrope', sans-serif; font-size: 1.65rem; }
 .status { color: #45634e; background: #f0f7ef; border-radius: 12px; padding: 12px 14px; margin: 0 0 22px; }
+.winner { color: #fff; background: #477b5a; border-radius: 14px; padding: 18px; font-family: 'Manrope', sans-serif; font-size: 1.2rem; font-weight: 800; text-align: center; }
+.new-game-form { margin: 16px 0 24px; text-align: center; }
+.new-game-button { border: 0; border-radius: 12px; background: #172f21; color: #fff; cursor: pointer; font: inherit; font-weight: 700; padding: 13px 22px; }
+.new-game-button:hover { background: #2c5639; }
 .private-move { color: #758078; font-size: .87rem; margin: -12px 0 22px; }
 .game-panel h3 { font-size: 1rem; margin: 0 0 12px; }
 .move-grid { grid-template-columns: repeat(3, 1fr); }

@@ -37,9 +37,11 @@
                     <p class="eyebrow">Pelimuoto</p>
                     <h2>{{ peli.nimi }}</h2>
                 </div>
+                {% if not peli.voittaja %}
                 <form action="{{ url_for('lopeta') }}" method="post">
                     <button class="text-button" type="submit">Uusi peli</button>
                 </form>
+                {% endif %}
             </div>
 
             <div class="scoreboard" aria-label="Pelitilanne">
@@ -49,6 +51,12 @@
             </div>
 
             <p class="status" role="status">{{ peli.viesti }}</p>
+            {% if peli.voittaja %}
+            <p class="winner" role="alert">{{ peli.voittaja }} voitti pelin!</p>
+            <form action="{{ url_for('lopeta') }}" method="post" class="new-game-form">
+                <button class="new-game-button" type="submit">Aloita uusi peli</button>
+            </form>
+            {% else %}
             {% if peli.pelimuoto == 'a' and peli.odottava_siirto %}
             <p class="private-move">Ensimmäinen pelaaja on tehnyt siirtonsa. Siirtoa ei näytetä.</p>
             {% endif %}
@@ -65,6 +73,7 @@
                 </form>
                 {% endfor %}
             </div>
+            {% endif %}
 
             {% if peli.historia %}
             <section class="history">

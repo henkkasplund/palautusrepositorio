@@ -48,6 +48,34 @@ class WebPeliTest(unittest.TestCase):
         self.assertEqual(tila["tuomari"].ekan_pisteet, 1)
         self.assertIn(b"Pelaaja 1 voitti", vastaus.data)
 
+    def test_peli_paattyy_viiteen_voittoon_eika_siirtoja_enempaa_hyvaksyta(self):
+        self.aloita("a")
+
+        for _ in range(5):
+            self.tee_siirto("k")
+            vastaus = self.tee_siirto("s")
+
+        tila = next(iter(self.app.extensions["pelit"].values()))
+        self.assertTrue(tila["peli"].peli_paattynyt())
+        self.assertEqual(tila["peli"].voittaja(), "Pelaaja 1")
+        self.assertIn("Pelaaja 1 voitti pelin!".encode(), vastaus.data)
+        self.assertIn("Aloita uusi peli".encode(), vastaus.data)
+        self.assertNotIn(b"move-grid", vastaus.data)
+
+        self.tee_siirto("k")
+        self.assertEqual(tila["tuomari"].ekan_pisteet, 5)
+
+    def test_webista_voi_aloittaa_uuden_pelin_paattyneen_pelin_jalkeen(self):
+        self.aloita("a")
+        for _ in range(5):
+            self.tee_siirto("k")
+            self.tee_siirto("s")
+
+        vastaus = self.client.post("/lopeta", follow_redirects=True)
+
+        self.assertIn("Valitse vastustaja".encode(), vastaus.data)
+        self.assertEqual(len(self.app.extensions["pelit"]), 0)
+
     def test_salainen_avain_vaaditaan(self):
         with self.assertRaises(RuntimeError):
             create_app({"TESTING": True, "SECRET_KEY": None})
