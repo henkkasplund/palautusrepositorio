@@ -3,7 +3,8 @@
 - Requires Python 3.14+ (`.python-version`, `pyproject.toml`); dependencies and the Pylint dev tool are managed with `uv` and `uv.lock`.
 - Run the CLI from the repository root with `uv run python src/index.py`. `src/index.py` dispatches through `luo_peli.py` to player-vs-player or AI game implementations; game rules and scoring are in `kps.py` and `tuomari.py`.
 - Verify lint with `uv run pylint src`. Settings are in `.pylintrc` (100-character lines); current source has existing Pylint findings, so this command currently exits below its 10/10 threshold.
-- No project test suite or test command is configured in the repository.
+- Web tests live in `tests/` and use `unittest`; run them with `PYTHONPATH=src uv run python -m unittest discover -s tests`.
 - This is a uv project: add dependencies with `uv add <pkg>`, run everything with `uv run ...`. Do not use pip.
 - Reuse existing code as much as possible. Do NOT reimplement game logic: use `KiviPaperiSakset` and its subclasses, `Tuomari`, `Tekoaly`, `TekoalyParannettu` and the `luo_peli` factory. Refactor them if needed instead of duplicating.
 - The app must not use port 5000 (reserved on macOS). Use e.g. port 5001.
+- Run the Flask UI from the repository root with `FLASK_SECRET_KEY=<secret> uv run python src/web.py`; it listens on port 5001 and requires the key from the environment.

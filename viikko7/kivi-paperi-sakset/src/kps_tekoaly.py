@@ -3,6 +3,7 @@ from kps import KiviPaperiSakset
 
 class KPSTekoaly(KiviPaperiSakset):
     def __init__(self, tekoaly):
+        super().__init__()
         self.tekoaly = tekoaly
 
     def _pelaaja2_siirto(self, ekan_siirto):

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kivi, paperi ja sakset</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page">
+        <header class="hero">
+            <p class="eyebrow">Klassikkopeli</p>
+            <h1>Kivi, paperi ja sakset</h1>
+            <p>Valitse pelimuoto ja aloita kierros.</p>
+        </header>
+
+        {% if not peli %}
+        <section class="panel">
+            <h2>Valitse vastustaja</h2>
+            <div class="mode-grid">
+                {% for tunnus, nimi in pelimuodot.items() %}
+                <form action="{{ url_for('uusi_peli') }}" method="post">
+                    <input type="hidden" name="pelimuoto" value="{{ tunnus }}">
+                    <button class="mode-button" type="submit">
+                        <span>{{ nimi }}</span>
+                        <span class="arrow" aria-hidden="true">→</span>
+                    </button>
+                </form>
+                {% endfor %}
+            </div>
+            <p class="hint">Pelaaja vastaan pelaaja -pelissä molemmat pelaavat samalla selaimella.</p>
+        </section>
+        {% else %}
+        <section class="panel game-panel">
+            <div class="game-heading">
+                <div>
+                    <p class="eyebrow">Pelimuoto</p>
+                    <h2>{{ peli.nimi }}</h2>
+                </div>
+                <form action="{{ url_for('lopeta') }}" method="post">
+                    <button class="text-button" type="submit">Uusi peli</button>
+                </form>
+            </div>
+
+            <div class="scoreboard" aria-label="Pelitilanne">
+                <div><span>Pelaaja 1</span><strong>{{ peli.tuomari.ekan_pisteet }}</strong></div>
+                <div><span>Tasapelit</span><strong>{{ peli.tuomari.tasapelit }}</strong></div>
+                <div><span>{{ 'Pelaaja 2' if peli.pelimuoto == 'a' else 'Tietokone' }}</span><strong>{{ peli.tuomari.tokan_pisteet }}</strong></div>
+            </div>
+
+            <p class="status" role="status">{{ peli.viesti }}</p>
+            {% if peli.pelimuoto == 'a' and peli.odottava_siirto %}
+            <p class="private-move">Ensimmäinen pelaaja on tehnyt siirtonsa. Siirtoa ei näytetä.</p>
+            {% endif %}
+
+            <h3>{{ 'Toisen pelaajan siirto' if peli.pelimuoto == 'a' and peli.odottava_siirto else 'Valitse siirtosi' }}</h3>
+            <div class="move-grid">
+                {% for tunnus, nimi in siirrot.items() %}
+                <form action="{{ url_for('siirto') }}" method="post">
+                    <input type="hidden" name="siirto" value="{{ tunnus }}">
+                    <button class="move-button" type="submit">
+                        <span class="move-icon" aria-hidden="true">{{ {'k': '✊', 'p': '✋', 's': '✌️'}[tunnus] }}</span>
+                        <span>{{ nimi }}</span>
+                    </button>
+                </form>
+                {% endfor %}
+            </div>
+
+            {% if peli.historia %}
+            <section class="history">
+                <h3>Viimeisimmät kierrokset</h3>
+                <ol>
+                    {% for kierros in peli.historia %}
+                    <li>
+                        <span>{{ kierros.eka }} – {{ kierros.toka }}</span>
+                        <strong>{{ kierros.tulos }}</strong>
+                        <span class="round-score">{{ kierros.pisteet }}</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </section>
+            {% endif %}
+        </section>
+        {% endif %}
+        <footer>Valinnat: kivi, paperi tai sakset</footer>
+    </main>
+</body>
+</html>
