@@ -48,15 +48,45 @@ Starting A New Game Resets The Score
     Get Text    .scoreboard div:nth-child(3) strong    ==    0
     Get Element Count    .history    ==    0
 
-Game Ends After Five Wins And Offers A New Game
-    Start Game Mode    Tekoäly
-    Click Move    Sakset
-    Click Move    Kivi
-    Click Move    Paperi
-    Click Move    Sakset
-    Click Move    Kivi
+Three To Zero Ends After Any Number Of Ties
+    Start Game Mode    Pelaaja vastaan pelaaja
+    Play PvP Round    Kivi    Kivi
+    Play PvP Round    Kivi    Kivi
+    Play PvP Round    Kivi    Kivi
+    Get Text    .scoreboard div:nth-child(1) strong    ==    0
+    Get Text    .scoreboard div:nth-child(2) strong    ==    3
+    Get Text    .scoreboard div:nth-child(3) strong    ==    0
+    Get Element Count    .winner    ==    0
 
-    Get Text    .scoreboard div:nth-child(1) strong    ==    5
+    Play PvP Round    Kivi    Sakset
+    Play PvP Round    Kivi    Sakset
+    Play PvP Round    Kivi    Sakset
+    Get Text    .scoreboard div:nth-child(1) strong    ==    3
+    Get Text    .scoreboard div:nth-child(2) strong    ==    3
+    Get Text    .winner    ==    Pelaaja 1 voitti pelin!
+
+Game Continues At Three To Two And Ends At Four To Two
+    Start Game Mode    Pelaaja vastaan pelaaja
+    Play PvP Round    Kivi    Sakset
+    Play PvP Round    Sakset    Kivi
+    Play PvP Round    Kivi    Sakset
+    Play PvP Round    Sakset    Kivi
+    Play PvP Round    Kivi    Sakset
+
+    Get Text    .scoreboard div:nth-child(1) strong    ==    3
+    Get Text    .scoreboard div:nth-child(3) strong    ==    2
+    Get Element Count    .winner    ==    0
+    Get Element Count    .move-grid    ==    1
+    Play PvP Round    Kivi    Kivi
+    Get Text    .scoreboard div:nth-child(2) strong    ==    1
+    Get Element Count    .winner    ==    0
+    Get Text    .scoreboard div:nth-child(1) strong    ==    3
+    Get Text    .scoreboard div:nth-child(3) strong    ==    2
+
+    Play PvP Round    Kivi    Sakset
+
+    Get Text    .scoreboard div:nth-child(1) strong    ==    4
+    Get Text    .scoreboard div:nth-child(3) strong    ==    2
     Get Text    .winner    ==    Pelaaja 1 voitti pelin!
     Get Element Count    .move-grid    ==    0
     Click    button.new-game-button

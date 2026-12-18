@@ -39,3 +39,8 @@ Start Game Mode
 Click Move
     [Arguments]    ${move_name}
     Click    button.move-button >> text=${move_name}
+
+Play PvP Round
+    [Arguments]    ${first_move}    ${second_move}
+    Click Move    ${first_move}
+    Click Move    ${second_move}

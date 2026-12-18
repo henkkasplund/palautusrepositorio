@@ -19,6 +19,10 @@ class WebPeliTest(unittest.TestCase):
     def tee_siirto(self, siirto):
         return self.client.post("/siirto", data={"siirto": siirto}, follow_redirects=True)
 
+    def pelaa_pvp_kierros(self, eka, toka):
+        self.tee_siirto(eka)
+        return self.tee_siirto(toka)
+
     def test_ai_pelaa_kierroksen_ja_pisteet_paivittyvat(self):
         vastaus = self.aloita("b")
         self.assertIn(b"Valitse siirtosi", vastaus.data)
@@ -50,12 +54,11 @@ class WebPeliTest(unittest.TestCase):
         self.assertEqual(tila["tuomari"].ekan_pisteet, 1)
         self.assertIn(b"Pelaaja 1 voitti", vastaus.data)
 
-    def test_peli_paattyy_viiteen_voittoon_eika_siirtoja_enempaa_hyvaksyta(self):
+    def test_peli_paattyy_tuloksessa_kolme_nolla(self):
         self.aloita("a")
 
-        for _ in range(5):
-            self.tee_siirto("k")
-            vastaus = self.tee_siirto("s")
+        for _ in range(3):
+            vastaus = self.pelaa_pvp_kierros("k", "s")
 
         tila = next(iter(self.app.extensions["pelit"].values()))
         self.assertTrue(tila["peli"].peli_paattynyt())
@@ -65,11 +68,27 @@ class WebPeliTest(unittest.TestCase):
         self.assertNotIn(b"move-grid", vastaus.data)
 
         self.tee_siirto("k")
-        self.assertEqual(tila["tuomari"].ekan_pisteet, 5)
+        self.assertEqual(tila["tuomari"].ekan_pisteet, 3)
+
+    def test_tuloksessa_kolme_kaksi_peli_jatkuu_ja_nelja_kaksi_paattaa(self):
+        self.aloita("a")
+        kierrokset = [("k", "s"), ("s", "k"), ("k", "s"), ("s", "k"), ("k", "s")]
+        for eka, toka in kierrokset:
+            vastaus = self.pelaa_pvp_kierros(eka, toka)
+
+        tila = next(iter(self.app.extensions["pelit"].values()))
+        self.assertEqual((tila["tuomari"].ekan_pisteet, tila["tuomari"].tokan_pisteet), (3, 2))
+        self.assertFalse(tila["peli"].peli_paattynyt())
+        self.assertIn(b"Valitse seuraava siirto", vastaus.data)
+
+        vastaus = self.pelaa_pvp_kierros("k", "s")
+        self.assertTrue(tila["peli"].peli_paattynyt())
+        self.assertEqual(tila["peli"].voittaja(), "Pelaaja 1")
+        self.assertIn("Pelaaja 1 voitti pelin!".encode(), vastaus.data)
 
     def test_webista_voi_aloittaa_uuden_pelin_paattyneen_pelin_jalkeen(self):
         self.aloita("a")
-        for _ in range(5):
+        for _ in range(3):
             self.tee_siirto("k")
             self.tee_siirto("s")
 
