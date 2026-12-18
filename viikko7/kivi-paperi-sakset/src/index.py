@@ -1,3 +1,5 @@
+import sys
+
 from luo_peli import luo_peli
 
 
@@ -25,4 +27,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--web" in sys.argv[1:]:
+        from web import run_web_server
+
+        run_web_server()
+    else:
+        main()

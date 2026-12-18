@@ -1,6 +1,8 @@
 """Web-pelin keskeisten käyttäjäpolkujen testit."""
 
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from unittest.mock import patch
 
 from web import create_app
@@ -76,9 +78,17 @@ class WebPeliTest(unittest.TestCase):
         self.assertIn("Valitse vastustaja".encode(), vastaus.data)
         self.assertEqual(len(self.app.extensions["pelit"]), 0)
 
-    def test_salainen_avain_vaaditaan(self):
-        with self.assertRaises(RuntimeError):
-            create_app({"TESTING": True, "SECRET_KEY": None})
+    def test_salaisen_avaimen_puuttuessa_luodaan_satunnainen_avain_ja_varoitetaan(self):
+        tuloste = StringIO()
+        with patch.dict("os.environ", {}, clear=True):
+            with patch("web.secrets.token_hex", return_value="satunnainen-avain") as token_hex:
+                with redirect_stdout(tuloste):
+                    app = create_app({"TESTING": True})
+
+        token_hex.assert_called_once_with()
+        self.assertEqual(app.secret_key, "satunnainen-avain")
+        self.assertIn("FLASK_SECRET_KEY ei ole asetettu", tuloste.getvalue())
+        self.assertIn("Istunnot nollautuvat", tuloste.getvalue())
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 """Flask-käyttöliittymä kivi-paperi-sakset-pelille."""
 
 import os
+import secrets
 from uuid import uuid4
 
 from flask import Flask, redirect, render_template, request, session, url_for
@@ -27,7 +28,11 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
     if not app.config.get("SECRET_KEY"):
-        raise RuntimeError("Aseta Flaskin istuntoavain ympäristömuuttujaan FLASK_SECRET_KEY.")
+        app.config["SECRET_KEY"] = secrets.token_hex()
+        print(
+            "VAROITUS: FLASK_SECRET_KEY ei ole asetettu. "
+            "Istunnot nollautuvat sovelluksen uudelleenkäynnistyksessä."
+        )
 
     pelit = {}
     app.extensions["pelit"] = pelit
@@ -112,6 +117,12 @@ def create_app(test_config=None):
     return app
 
 
+def run_web_server():
+    sovellus = create_app()
+    print("Web-käyttöliittymä: http://localhost:5001")
+    sovellus.run(port=5001)
+
+
 def paivita_pelin_tila(tila):
     voittaja = tila["peli"].voittaja()
     if voittaja:
@@ -147,5 +158,4 @@ def kierroksen_tulos(tila, ennen, eka, toka):
 
 
 if __name__ == "__main__":
-    sovellus = create_app()
-    sovellus.run(port=5001)
+    run_web_server()
